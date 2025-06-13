@@ -11,7 +11,8 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 import os
 from pathlib import Path
-
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -25,11 +26,22 @@ SECRET_KEY = 'django-insecure-b6*vzhl3iaxu20(7yugi0mx_8er064d(t*bts*8ehibbq$n)ns
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 CSRF_TRUSTED_ORIGINS = [
-    "https://8114-2804-14d-5482-97c1-91aa-3c33-2cea-8ece.ngrok-free.app"
+    'http://localhost:8000',
+    'http://127.0.0.1:8000',
+    # Adicione outros domínios específicos conforme necessário
 ]
 
 ALLOWED_HOSTS = ['*']
 
+# Database
+# https://docs.djangoproject.com/en/4.2/ref/settings/#databases
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
+}
 
 
 # Application definition
@@ -42,6 +54,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    
 ]
 
 
@@ -53,6 +66,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    
 ]
 
 ROOT_URLCONF = 't1.urls'
@@ -78,13 +92,6 @@ WSGI_APPLICATION = 't1.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
 
 
 # Password validation
@@ -126,21 +133,13 @@ STATIC_URL = 'static/'
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
-#EMAIL_HOST = 'smtp.office365.com' 
-#EMAIL_HOST_USER = 'pedrovilanova123@hotmail.com' 
-#EMAIL_HOST_PASSWORD = 'sacul0499' 
-#EMAIL_PORT = 587 
-#EMAIL_USE_TLS = True
-#DEFAULT_FROM_EMAIL = 'pedrovilanova123@hotmail.com'
-#SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
-
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_HOST_USER = 'echosifpe@gmail.com'
-EMAIL_HOST_PASSWORD = 'nfrw ihmo aqff xqvi'
-#EMAIL_HOST_PASSWORD = 'Ifpe123@'
-EMAIL_PORT = 465
-EMAIL_USE_SSL = True  # Use SSL em vez de TLS
-EMAIL_USE_TLS = False  # Desative TLS, pois SSL já está sendo usado
-DEFAULT_FROM_EMAIL = 'echosifpe@gmail.com'
-SERVER_EMAIL = DEFAULT_FROM_EMAIL
+#EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+#EMAIL_HOST = 'smtp.gmail.com'
+#EMAIL_PORT = 587  # Porta para TLS
+#EMAIL_USE_TLS = True  # Usar TLS
+#EMAIL_USE_SSL = False  # Não usar SSL (conflita com TLS)
+#EMAIL_HOST_USER = 'echosifpe@gmail.com'
+#EMAIL_HOST_PASSWORD = 'rirs trob tana bbay'  # App Password gerado
+#DEFAULT_FROM_EMAIL = 'echosifpe@gmail.com'
+#SERVER_EMAIL = 'echosifpe@gmail.com'

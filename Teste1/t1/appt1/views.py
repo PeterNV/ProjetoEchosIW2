@@ -1,38 +1,16 @@
 from django.shortcuts import render
-from .models import Usuario, Login, ESenha,  RGraficos
+from .models import   RGraficos
 import pymongo
-#from typing import Any
-from django.db.models.query import QuerySet
-#from django.http import HttpResponse, Http404, HttpResponseRedirect
-from django.http import HttpResponse
-#from django.shortcuts import render, get_object_or_404
 from django.shortcuts import render
-#from django.urls import reverse
-#from django.template import loader
-#from django.views import generic
-#from django.core.mail import send_mail
-#from django.shortcuts import redirect
-from django.conf import settings
-#import uuid
-#import os
-#import pandas as pd
-#from plotly.offline import plot
 import plotly.graph_objects as go
-#import plotly.io as pio
-#import plotly.express as px
 import matplotlib.pyplot as plt
 from io import BytesIO
 import base64
-#from plotly.io import to_image
 import paho.mqtt.client as mqtt
 import json
 import threading
 import datetime
-#from django.shortcuts import render, redirect
 
-from django.conf import settings 
-#from django.template.loader import get_template  
-from django.core.mail import EmailMessage 
 
 def mqtt_receive():
     def on_connect(client, userdata, flags, rc):
@@ -139,205 +117,6 @@ def cria_gauge(data, min, max, cor_inicio, cor_meio, cor_fim, unidade):
     return img_b64
 
 def home(request):
-    
-    return render(request,'usuarios/home.html')
-# Create your views here.
-
-def usuarios(request):
-    # Salvar os dados da tela para o banco de dados.
-    
-
-    myclient = pymongo.MongoClient("mongodb+srv://phpvn:sacul0499@cluster0.u9irlhy.mongodb.net/")
-    mydb = myclient["Dados"]
-    mycol = mydb["Usuarios"]
-    verifica_usuario = Usuario()
-    verifica_usuario.email = request.POST.get('meuemail')
-    verifica_usuario.cpf = request.POST.get('meucpf')
-    verifica_usuario.celular = request.POST.get('meucel')
-    CelularInvalido = False
-    CpfInvalido = False
-    EmailInvalido = False
-    email = mycol.find_one({ "Email":  verifica_usuario.email})
-    cpf = mycol.find_one({ "Cpf": verifica_usuario.cpf})
-    celular = mycol.find_one({ "Celular": verifica_usuario.celular})
-    # Exibir todos os usuários já cadastrados em uma nova página
-    
-    # Retornar os dados para a página de listagem de usuários
-    print(celular)
-    print(email)
-    print(cpf)
-    
-    if email != None and cpf != None and celular != None:
-        CelularInvalido = True
-        CpfInvalido = True
-        EmailInvalido = True
-        usuarioss ={
-         'usuarios': Usuario.objects.all(),
-         'CelularInvalido': True,
-        'CpfInvalido': True,
-        'EmailInvalido': True
-        }
-    elif cpf != None and celular != None:
-        CelularInvalido = True
-        CpfInvalido = True
-        EmailInvalido = False
-        usuarioss ={
-         'usuarios': Usuario.objects.all(),
-         'CelularInvalido': True,
-        'CpfInvalido': True,
-        'EmailInvalido': False
-        }
-    elif email != None and cpf != None:
-        CelularInvalido = False
-        CpfInvalido = True
-        EmailInvalido = True
-        usuarioss ={
-         'usuarios': Usuario.objects.all(),
-         'CelularInvalido': False,
-        'CpfInvalido': True,
-        'EmailInvalido': True
-        }
-    elif email != None and  celular != None:
-        CelularInvalido = True
-        CpfInvalido = False
-        EmailInvalido = True
-        usuarioss ={
-         'usuarios': Usuario.objects.all(),
-         'CelularInvalido': True,
-        'CpfInvalido': False,
-        'EmailInvalido': True
-        }
-    elif email != None:
-        CelularInvalido = False
-        CpfInvalido = False
-        EmailInvalido = True
-        usuarioss ={
-         'usuarios': Usuario.objects.all(),
-         'CelularInvalido': False,
-        'CpfInvalido': False,
-        'EmailInvalido': True
-        }
-    elif cpf != None:
-        CelularInvalido = False
-        CpfInvalido = True
-        EmailInvalido = False
-        usuarioss ={
-         'usuarios': Usuario.objects.all(),
-         'CelularInvalido': False,
-        'CpfInvalido': True,
-        'EmailInvalido': False
-        }
-    elif celular != None:
-        CelularInvalido = True
-        CpfInvalido = False
-        EmailInvalido = False
-        usuarioss ={
-         'usuarios': Usuario.objects.all(),
-         'CelularInvalido': True,
-         'CpfInvalido': False,
-         'EmailInvalido': False
-        }
-    else:
-         usuarioss ={
-         'usuarios': Usuario.objects.all(),
-         
-        }
-    print(CelularInvalido)
-    print(EmailInvalido)
-    print(CpfInvalido)
-    global onome
-    global osobrenome
-    global adata
-    global oemail
-    global oddi
-    global ocelular
-    global osexo
-    global ocpf
-    global asenha
-    if email == None and cpf == None and celular == None:
-        novo_usuario = Usuario()
-        novo_usuario.nome = request.POST.get('meunome')
-        novo_usuario.sobrenome = request.POST.get('meusobrenome')
-        novo_usuario.idade = request.POST.get('minhadata')
-        novo_usuario.email = request.POST.get('meuemail')
-        novo_usuario.ddi = request.POST.get('meuddi')
-        novo_usuario.celular = request.POST.get('meucel')
-        novo_usuario.sexo = request.POST.get('meusexo')
-        novo_usuario.cpf = request.POST.get('meucpf')
-        novo_usuario.senha = request.POST.get('minhasenha')
-        
-        onome = novo_usuario.nome
-        osobrenome = novo_usuario.sobrenome
-        adata = novo_usuario.idade
-        oemail = novo_usuario.email
-        oddi = novo_usuario.ddi
-        ocelular = novo_usuario.celular
-        osexo = novo_usuario.sexo
-        ocpf = novo_usuario.cpf 
-        asenha = novo_usuario.senha
-        assunto = 'Confirmação de E-mail'
-        #mensagem = f'Por favor, clique no link abaixo para confirmar seu cadastro: http://localhost:8000/ce'
-        mensagem = f'Por favor, clique no link abaixo para confirmar seu cadastro:  https://8114-2804-14d-5482-97c1-91aa-3c33-2cea-8ece.ngrok-free.app/ce'
-        remetente = settings.EMAIL_HOST_USER
-        destinatarios = [novo_usuario.email]
-            
-        try:
-                email = EmailMessage(assunto, mensagem, remetente, destinatarios)
-                
-                email.send()
-                return render(request, 'usuarios/confirmacao_enviada.html')
-        except Exception as e:
-                return HttpResponse(f"Erro ao enviar e-mail: {e}")
-        #novo_usuario.save()
-        #x = mycol.insert_one(mydict)
-        
-        #return render(request,'usuarios/usuarios.html',usuarioss)
-    else:
-       
-        return render(request,'usuarios/ErroDeCadastro.html',usuarioss)
-def confirmar(request):
-    novo_usuario = Usuario()
-    novo_usuario.nome = request.POST.get('meunome')
-    novo_usuario.sobrenome = request.POST.get('meusobrenome')
-    novo_usuario.idade = request.POST.get('minhadata')
-    novo_usuario.email = request.POST.get('meuemail')
-    novo_usuario.ddi = request.POST.get('meuddi')
-    novo_usuario.celular = request.POST.get('meucel')
-    novo_usuario.sexo = request.POST.get('meusexo')
-    novo_usuario.cpf = request.POST.get('meucpf')
-    novo_usuario.senha = request.POST.get('minhasenha')
-    myclient = pymongo.MongoClient("mongodb+srv://phpvn:sacul0499@cluster0.u9irlhy.mongodb.net/")
-    mydb = myclient["Dados"]
-    mycol = mydb["Usuarios"]
-    
-    
-    usuarioss ={
-         'usuarios': Usuario.objects.all(),
-         
-    }    
-    theemail = mycol.find_one({ "Email":  oemail})
-    if theemail == None:
-        mydict = { "nome": onome,"sobrenome": osobrenome, "DataDeNascimento": adata, "Email": oemail, "DDI": oddi,
-               "Celular":  ocelular, "Sexo": osexo,"Cpf": ocpf, "Senha": asenha}
-        x = mycol.insert_one(mydict)
-        return render(request,'usuarios/usuarios.html',usuarioss)
-    else:
-        return render(request,'usuarios/CadastroJaConfirmado.html',usuarioss)
-
-def login(request):
-    myclient = pymongo.MongoClient("mongodb+srv://phpvn:sacul0499@cluster0.u9irlhy.mongodb.net/")
-    mydb = myclient["Dados"]
-    mycol = mydb["Usuarios"]
-    
-    login_user = Login()
-    login_user.emaill = request.GET.get('emaillogin')
-    login_user.senhal = request.GET.get('senhalogin')
-    x = mycol.find_one({ "Email": login_user.emaill, "Senha": login_user.senhal})
-    #y = mycol.find_one({ "Senha": login_user.senhal})
-    #print(x)
-    # Exibir todos os usuários já cadastrados em uma nova página
-    global mEmail
-    global mSenha
     myclientt = pymongo.MongoClient("mongodb+srv://phpvn:sacul0499@cluster0.u9irlhy.mongodb.net/")
     mydbt = myclientt["Dados"]
     mycolt = mydbt["DadosEstacao"]
@@ -345,46 +124,32 @@ def login(request):
     allIndex = 0
     saveIndex = []
     for y in mycolt.distinct("Data"):
-        print(str(y))
-        allIndex += 1
-        print(allIndex)
-        allData.append(str(y))
-        saveIndex.append(allIndex)
-        usuarios ={
-            'usuarios': Usuario.objects.all(),
-            'Data' : allData,  
-            'Index': saveIndex,
-        }
-    # Retornar os dados para a página de listagem de usuários
-    if x == None:
-        
-        SenhaInvalida = True
-        EmailInvalido = True
-        usuarioss ={
-         'usuarios': Usuario.objects.all(),
-         'SenhaInvalida': True,
-         'EmailInvalido': True
-        }
-        return render(request,'usuarios/loginNaoConfirmado.html',usuarioss)
-    else:
-        
-        mEmail = login_user.emaill
-        mSenha = login_user.senhal
-        return render(request,'usuarios/loginConfirmado.html',usuarios)
-    
-    
+            print(str(y))
+            allIndex += 1
+            print(allIndex)
+            allData.append(str(y))
+            saveIndex.append(allIndex)
+            AsDatas ={
+                
+                'Data' : allData,  
+                'Index': saveIndex
+                
+            }
+    return render(request,'estacao/home.html',AsDatas)
+# Create your views here.
+
 def retornaGraficos(request):
     myclient = pymongo.MongoClient("mongodb+srv://phpvn:sacul0499@cluster0.u9irlhy.mongodb.net/")
     mydb = myclient["Dados"]
     mycol = mydb["DadosEstacao"]
-    login_user = RGraficos()
-    login_user.datae = request.GET.get('datadados')
+    ExibeGrafico = RGraficos()
+    ExibeGrafico.datae = request.GET.get('datadados')
    
-    print(login_user.datae)
+    print(ExibeGrafico.datae)
  
     datacompleta = ''
-    datacompleta = login_user.datae
-    print(login_user.datae)
+    datacompleta = ExibeGrafico.datae
+    print(ExibeGrafico.datae)
   
     i = 0
     leitura = []
@@ -417,15 +182,7 @@ def retornaGraficos(request):
     qm = 0.0
     for x in mycol.find({"Data": datacompleta}):
         
-        
         i+=1
-        """""""""
-        if x.get("Hora")[0] == 0 or x.get("Hora")[0] == 3 or x.get("Hora")[0] == 4 or x.get("Hora")[0] == 5 or x.get("Hora")[0] == 7 or x.get("Hora")[0] == 8 or x.get("Hora")[0] == 9:
-            horaCerta = x.get("Hora")[0]
-        else:
-            horaCerta = x.get("Hora")[0]+x.get("Hora")[1]
-         leitura.append(horaCerta)
-        """""""""
         leitura.append(i)
         tm += float(x.get("Temperatura"))
         hm += float(x.get("Umidade"))
@@ -488,14 +245,12 @@ def retornaGraficos(request):
     print(min(qmin))
     print(y)
     if y == None:
-        usuarios ={
-         'usuarios': Usuario.objects.all(),
+        AsDatas ={
+        
          'DataInvalida': True,
-         'DataValida': False,
-         'email': mEmail,
-         'senha': mSenha
+         'DataValida': False
         }
-        return render(request,'usuarios/DataConfirmada.html',usuarios)
+        return render(request,'estacao/DataConfirmada.html',AsDatas)
     else:    
            img_t = cria_grafico(leitura, t, 'red')
            img_u = cria_grafico(leitura, u, 'blue')
@@ -506,7 +261,7 @@ def retornaGraficos(request):
            img_vv = cria_grafico(leitura, v_vento, 'black')
            img_p = cria_grafico(leitura, p, 'purple')
 
-           login_user = Login()
+          
 
            context = {
               'temperatura': t[-1], 
@@ -552,29 +307,6 @@ def retornaGraficos(request):
                'DataInvalida': False,
                'DataValida': True,
                'datacompleta': datacompleta,
-               'email': mEmail,
-               'senha': mSenha
+               
         }
-    return render(request,'usuarios/DataConfirmada.html',context)
-
-def esqsenha(request):
-    myclient = pymongo.MongoClient("mongodb+srv://phpvn:sacul0499@cluster0.u9irlhy.mongodb.net/")
-    mydb = myclient["Dados"]
-    mycol = mydb["Usuarios"]
-    email_user = ESenha()
-    email_user.emaill = request.POST.get('emailsenha')
-    email_user.senhal = request.POST.get('senhaNova')
-    x = mycol.find_one({ "Email": email_user.emaill})
-    print(x)
-    # Exibir todos os usuários já cadastrados em uma nova página
-   
-    myquery = { "Email": email_user.emaill }
-    newvalues = { "$set": { "Senha": email_user.senhal } }
-    mycol.update_one(myquery, newvalues)
-    usuarios ={
-         'usuarios': Usuario.objects.all()
-    }
-    if x == None:
-        return render(request,'usuarios/ErroDeEmail.html',usuarios)
-    else:    
-        return render(request,'usuarios/EsqueciMinhaSenha.html',usuarios)
+    return render(request,'estacao/DataConfirmada.html',context)
