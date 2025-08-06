@@ -10,7 +10,8 @@ import paho.mqtt.client as mqtt
 import json
 import threading
 import datetime
-
+from datetime import datetime
+import pytz
 
 def mqtt_receive():
     def on_connect(client, userdata, flags, rc):
@@ -29,6 +30,8 @@ def mqtt_receive():
         rpm = data['Rpm']
         gas = data['Gas']
         ar = data['Ar']
+        thedate = data['Data']
+        hora = data['Hora']
         print("Temperature:", temperature)
         print("Humidity:", humidity)
         print("Pressão:", pressao)
@@ -38,14 +41,26 @@ def mqtt_receive():
         print("Rpm:", rpm)
         print("Gas:", gas)
         print("Ar:", ar)
-       
+        print("Data:", thedate)
+        print("Hora:", hora)
         myclient = pymongo.MongoClient("mongodb+srv://phpvn:sacul0499@cluster0.u9irlhy.mongodb.net/")
         mydb = myclient["Dados"]
         mycol = mydb["DadosEstacao"]
-        thedate = str(datetime.date.today().day)+'/'+str(datetime.date.today().month)+'/'+str(datetime.date.today().year)
-        thetime = str(datetime.datetime.now().hour)+':'+str(datetime.datetime.now().minute)+':'+str(datetime.datetime.now().second)
+        #UTC = pytz.utc
+        
+        IST = pytz.timezone('America/Recife')
+
+        datetime_ist = datetime.now(IST)
+             
+        #thedate = datetime_ist.strftime('%d/%m/%Y')
+        #thetime = datetime_ist.strftime('%H:%M:%S')
+        #print(thedate)
+        #print(thetime)
+            
+        #thedate = str(datetime.date.today().day)+'/'+str(datetime.date.today().month)+'/'+str(datetime.date.today().year)
+        #thetime = str(datetime.datetime.now().hour)+':'+str(datetime.datetime.now().minute)+':'+str(datetime.datetime.now().second)
         mydict = { "Temperatura": temperature,"Umidade": humidity, "Pressão": pressao, "Vento": vento,
-                   "Volt":volt,"Luz":luz,"Rpm":rpm,"Gás":gas,"Ar":ar,"Data":thedate,"Hora":thetime}
+                   "Volt":volt,"Luz":luz,"Rpm":rpm,"Gás":gas,"Ar":ar,"Data":thedate,"Hora": hora}
 
         x = mycol.insert_one(mydict)
         client = mqtt.Client()
